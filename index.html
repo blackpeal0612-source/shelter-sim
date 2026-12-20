@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>シェルターをつくる｜BLACK PEAL</title>
+<meta name="claude:search" content="BLACK PEALのオリジナルシェルター（爬虫類用の3Dプリント造作）を選び、サイズ・パーツごとの色・刻印の文字を決めて、3Dで回して仕上がりを確かめるシミュレーター。選んだ内容はそのまま注文内容の文にまとまり、カートへ進める。夜空のような深い紫の画面に、白い明朝の見出し。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#17132a;--bg2:#221c3a;--line:#3b3360;--ink:#f3f0fa;--sub:#b9b1d6;--acc:#cdb8ff;--stage:#ebe7e0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);padding:14px 20px}
+header .in{max-width:1240px;margin:0 auto;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header .logo{font-family:"Shippori Mincho",serif;letter-spacing:.12em;font-size:18px}
+header .logo b{color:var(--acc);font-weight:400;margin:0 .3em}
+header p{margin:0;color:var(--sub);font-size:14px}
+</style>
+<header><div class="in"><span class="logo">BLACK<b>✦</b>PEAL</span><p>オリジナルシェルターを、サイズ・色・刻印からえらんで注文できます</p></div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:880px){main{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:12px}}
+.stagewrap{position:sticky;top:12px}
+@media(max-width:880px){.stagewrap{position:sticky;top:0;z-index:5;margin:0 -16px}}
+.stage{position:relative;background:var(--stage);border-radius:14px;overflow:hidden;aspect-ratio:4/3.3;outline:1px solid #ffffff22;outline-offset:4px}
+@media(max-width:880px){.stage{border-radius:0;aspect-ratio:auto;height:52vh;min-height:300px;outline:0}}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.stage .load{position:absolute;inset:0;display:grid;place-items:center;color:#5d5670;font-size:14px;pointer-events:none}
+.stage .tag{position:absolute;left:14px;top:12px;color:#2b2540;font-size:13px;line-height:1.4;pointer-events:none}
+.stage .tag b{display:block;font-family:"Shippori Mincho",serif;font-size:19px}
+.views{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.views button{background:#ffffffd9;color:#2b2540;border:1px solid #2b254026;border-radius:99px;padding:0 14px;min-height:40px;font-size:14px;cursor:pointer}
+.views button[aria-pressed=true]{background:#2b2540;color:#fff}
+.note{color:var(--sub);font-size:13px;margin:10px 2px 0}
+@media(max-width:880px){.note{display:none}}
+</style>
+<main>
+<div class="stagewrap">
+  <div class="stage" id="stage">
+    <div class="load" id="load">3Dモデルを読みこんでいます…</div>
+    <div class="tag" id="tag"></div>
+    <div class="views">
+      <button id="vFront" type="button">正面</button>
+      <button id="vBack" type="button">うしろ</button>
+      <button id="vEng" type="button">刻印を見る</button>
+      <button id="vSpin" type="button" aria-pressed="false">くるくる</button>
+    </div>
+  </div>
+  <p class="note">指でドラッグすると回せます。2本指（ホイール）で拡大できます。色は画面の見え方なので、実物と少しちがうことがあります。</p>
+</div>
+
+<style>
+.panel section{border-top:1px solid var(--line);padding:18px 0 20px}
+.panel section:first-child{border-top:0;padding-top:0}
+.panel h2{font-size:21px;margin-bottom:10px;display:flex;align-items:baseline;gap:10px}
+.panel h2 small{font:500 13px/1 "Zen Kaku Gothic New",sans-serif;color:var(--sub)}
+.sh{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px}
+.sh button{flex:none;scroll-snap-align:start;width:120px;min-height:84px;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.sh button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.sh .nm{font-family:"Shippori Mincho",serif;font-size:17px;line-height:1.3}
+.sh .dots{display:flex;gap:4px}.sh .dots i{width:14px;height:14px;border-radius:50%;border:1px solid #ffffff40}
+.sh .soon{font-size:12px;color:var(--sub)}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.sizes button{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;min-height:64px}
+.sizes button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.sizes b{font-size:18px;margin-right:6px}.sizes span{display:block;font-size:12px;color:var(--sub)}
+.sizes em{font-style:normal;font-size:14px}
+.part{margin-bottom:14px}
+.part .lab{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.part .lab span{color:var(--sub)}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{width:36px;height:36px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;position:relative}
+.sw button::after{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #00000030}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.sw button.silk::after{background:linear-gradient(135deg,var(--c),#fff 55%,var(--c))}
+.eng{display:flex;gap:8px;align-items:center}
+.eng input{flex:1;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);min-height:46px}
+.eng .cnt{font-size:13px;color:var(--sub);white-space:nowrap}
+.hint{font-size:13px;color:var(--sub);margin:8px 0 0}
+.sum{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.sum dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 12px;font-size:14px}
+.sum dt{color:var(--sub)}.sum dd{margin:0}
+.price{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;margin-bottom:12px}
+.price b{font-family:"Shippori Mincho",serif;font-size:30px}
+.price small{color:var(--sub);font-size:12px}
+.cart{width:100%;min-height:52px;border-radius:12px;border:0;background:var(--acc);color:#1d1638;font-weight:700;font-size:17px;cursor:pointer}
+.cart:disabled{opacity:.55;cursor:not-allowed}
+.copy{width:100%;min-height:44px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.spec{font-size:13px;color:var(--sub);margin:0 0 12px;word-break:break-all}.spec span{display:block;margin-bottom:4px}.spec code{display:block;font:500 14px/1.5 "Zen Kaku Gothic New",sans-serif;color:var(--ink);background:#00000033;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;user-select:all}
+.steps{margin:0 0 12px;padding-left:1.3em;font-size:14px;color:var(--sub)}.steps b{color:var(--ink)}
+.proto{font-size:12px;color:var(--sub);margin:10px 0 0}
+</style>
+<div class="panel">
+  <section>
+    <h2>シェルター<small id="shCount"></small></h2>
+    <div class="sh" id="shList" role="group" aria-label="シェルター"></div>
+  </section>
+  <section>
+    <h2>サイズ<small>幅×奥行×高さ（mm）</small></h2>
+    <div class="sizes" id="sizeList" role="group" aria-label="サイズ"></div>
+  </section>
+  <section>
+    <h2>色</h2>
+    <div id="partList"></div>
+  </section>
+  <section>
+    <h2>刻印<small>なまえ・記念日など</small></h2>
+    <div class="eng"><input id="engText" maxlength="12" placeholder="例：REM　2026.12" autocomplete="off" aria-label="刻印の文字"><span class="cnt" id="engCnt">0/12</span></div>
+    <p class="hint" id="engWhere"></p>
+  </section>
+  <section>
+    <div class="sum">
+      <dl id="sumList"></dl>
+      <div class="price"><span>お値段<small>（税込・仮）</small></span><b id="price">—</b></div>
+      <ol class="steps"><li>下の「注文コード」をコピー</li><li>カートでサイズと刻印（あり・なし）を選ぶ</li><li>ご注文画面の<b>備考欄</b>にコードを貼りつける</li></ol>
+      <p class="spec"><span>注文コード</span><code id="spec"></code></p>
+      <button class="cart" id="cartBtn" type="button" disabled>コードをコピーしてカートへ</button>
+      <button class="copy" id="copyBtn" type="button">注文コードだけコピー</button>
+      <p class="proto">試作版です：カラーミーショップの商品ページとつなぐ前なので、カートへはまだ進めません。価格と色の名前は仮です。</p>
+    </div>
+  </section>
+</div>
+</main>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {DecalGeometry} from 'three/addons/geometries/DecalGeometry.js';
+{
+// ---------- データ（価格・色名は仮） ----------
+const PALETTE=[
+ {id:'white',name:'白',hex:'#f4f3ef'},{id:'cream',name:'クリーム',hex:'#efe4c6'},{id:'beige',name:'ベージュ',hex:'#dcc6a2'},
+ {id:'yellow',name:'黄',hex:'#f1c232'},{id:'orange',name:'オレンジ',hex:'#ee7d2b'},{id:'red',name:'赤',hex:'#c8322f'},
+ {id:'pink',name:'マットピンク',hex:'#e8a5b4'},{id:'sky',name:'マット水色',hex:'#9fcfe0'},{id:'silksky',name:'シルク水色',hex:'#7cc3dc',silk:1},
+ {id:'blue',name:'青',hex:'#3b6fb4'},{id:'green',name:'緑',hex:'#4f8c48'},{id:'brown',name:'ブラウン',hex:'#7a5236'},
+ {id:'gray',name:'グレー',hex:'#8d9095'},{id:'black',name:'黒',hex:'#2b2b2d'}];
+const P=Object.fromEntries(PALETTE.map(c=>[c.id,c]));
+const sz=(id,scale,dims,price,model)=>({id,scale:Array.isArray(scale)?scale:[scale,scale,scale],dims,price,model});
+const SHELTERS=[
+ {id:'egg',name:'たまごシェルター',short:'たまご',model:'egg',parts:[{id:'body',name:'たまご',def:'beige'},{id:'dots',name:'水玉',def:'gray'},{id:'rock',name:'下の岩',def:'gray'}],
+  sizes:[sz('XS',0.733,[106,70,62],1200),sz('S',0.861,[125,82,73],1500),sz('M',1,[145,95,85],2000),sz('M+',[1.105,1.167,1.167],[161,111,99],2500),sz('L',[1.211,1.334,1.333],[176,127,113],3000)],def:'M',eng:{side:'back',h:.42,x:-.18,size:1}},
+ {id:'kinoko',name:'きのこシェルター',short:'きのこ',model:'kinoko',parts:[{id:'cap',name:'かさ',def:'red'},{id:'dots',name:'水玉',def:'white'},{id:'body',name:'本体（柄）',def:'cream'},{id:'dish',name:'水皿',def:'yellow'}],
+  sizes:[sz('S',0.827,[124,98,66],1500),sz('M',1,[150,118,79],2000),sz('L',1.333,[200,157,105],3000)],def:'M',eng:{side:'back',h:.17,x:-.12,size:.85}},
+ {id:'ichigo',name:'いちごシェルター',short:'いちご',model:'ichigo',parts:[{id:'body',name:'いちご',def:'red'},{id:'green',name:'へた・土台',def:'green',meshes:['calyx','dishcalyx','base']}],
+  sizes:[sz('S',0.805,[115,93,76],1500),sz('M',1,[144,115,92],2000)],def:'M',eng:{side:'back',h:.35,x:-.12,size:1}},
+ {id:'shell',name:'シェルター🐚',short:'シェル🐚',model:'shell',parts:[{id:'body',name:'貝がら',def:'sky'},{id:'star',name:'ヒトデ',def:'yellow'},{id:'corals',name:'サンゴ',def:'pink'}],
+  sizes:[sz('S',0.856,[125,84,82],1500),sz('M',1,[146,97,96],2000),sz('L',1.267,[185,124,121],3000)],def:'M',eng:{side:'back',h:.3,x:-.22,size:.9},note:'パール（白）は市販品を5つ付けます（3Dには表示していません）。'},
+ {id:'moon',name:'ムーンシェルター',short:'ムーン',model:'moon',parts:[{id:'body',name:'本体',def:'yellow'}],
+  sizes:[sz('S',0.732,[81,73,82],1200),sz('M',1,[111,100,112],2000),sz('L',1.333,[148,134,149],3000)],def:'M',eng:{side:'back',h:.12,x:.12,size:.8}},
+ {id:'stump',name:'Fungus Stump Shelter',short:'Fungus Stump',model:'stump',parts:[{id:'trunk',name:'切り株',def:'brown'},{id:'mushrooms',name:'キノコ',def:'beige'}],
+  sizes:[sz('S',0.769,[143,145,75],1500),sz('M',1,[186,189,98],2000),sz('L',1.231,[228,232,120],3000),sz('XL',1.538,[285,290,150],3500)],def:'M',eng:{side:'back',h:.3,x:0,size:1.1}},
+ {id:'yoko',name:'切り株シェルター 横ver',short:'切り株 横ver',model:null,parts:[{id:'body',name:'本体',def:'brown'}],
+  sizes:[sz('S',1,[160,96,59],1500,'yoko_S'),sz('M',1,[155,155,55],2000,'yoko_M'),sz('L',1,[290,175,107],3000,'yoko_L')],def:'M',eng:{side:'back',h:.5,x:0,size:1}},
+];
+const ORDER=['egg','shell','moon','kinoko','ichigo','stump','yoko'];SHELTERS.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
+const ENG_PRICE=500;
+const SOON=['鏡餅','親子雪だるま','ニット雪だるま','ツリー','岩の分割'];
+const SIDE_JA={back:'うしろの面',front:'正面',left:'左の面',right:'右の面'};
+
+// ---------- 状態 ----------
+let st={sh:'egg',size:'M',colors:{},eng:''};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cur=()=>SHELTERS.find(s=>s.id===st.sh);
+const curSize=()=>cur().sizes.find(z=>z.id===st.size)||cur().sizes.find(z=>z.id===cur().def);
+function colorsFor(s){return Object.fromEntries(s.parts.map(p=>[p.id,(st.colors[s.id]||{})[p.id]||p.def]))}
+
+// ---------- 3D ----------
+const stage=$('stage');
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#ebe7e0');
+scene.add(new THREE.HemisphereLight(0xffffff,0x9a8f80,1.5));
+const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(160,320,260);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-260,right:260,top:260,bottom:-260,near:10,far:1200});key.shadow.bias=-0.0004;scene.add(key);
+const rim=new THREE.DirectionalLight(0xe9e2ff,0.7);rim.position.set(-260,160,-220);scene.add(rim);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:.18}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const cam=new THREE.PerspectiveCamera(32,1,1,6000);
+const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.52;ctl.minDistance=80;ctl.maxDistance=1400;
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const cache={};let root=null,decal=null,lastFit=null;
+function loadGlb(name){return new Promise((res,rej)=>loader.load('models/'+name+'.glb',g=>res(g.scene),undefined,rej))}
+function loadJson(name){return fetch('models/'+name+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+  const bin=Uint8Array.from(atob(j.glb),c=>c.charCodeAt(0));
+  return new Promise((res,rej)=>loader.parse(bin.buffer,'',g=>res(g.scene),rej));
+})}
+function loadModel(name){return cache[name]||(cache[name]=loadGlb(name).catch(()=>loadJson(name)))}
+const mats={};
+function mat(id){const c=P[id];return mats[id]||(mats[id]=new THREE.MeshStandardMaterial({color:c.hex,roughness:c.silk?.32:.72,metalness:c.silk?.25:0,side:THREE.DoubleSide}))}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(stage);
+
+async function show(){
+  const s=cur(),z=curSize();st.size=z.id;
+  $('load').style.display='';
+  let g;try{g=await loadModel(z.model||s.model)}catch(e){$('load').textContent='3Dモデルを読みこめませんでした';return}
+  if(cur()!==s||curSize()!==z)return;
+  $('load').style.display='none';
+  if(root)scene.remove(root);
+  root=g;root.scale.set(z.scale[0],z.scale[1],z.scale[2]);root.position.set(0,0,0);
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals()}});
+  scene.add(root);paint();
+  const box=new THREE.Box3().setFromObject(root),sizev=box.getSize(new THREE.Vector3());
+  const fitKey=s.id+z.id;if(lastFit!==fitKey){lastFit=fitKey;frame(sizev,0.42)}
+  ctl.target.set(0,sizev.y*0.42,0);
+  placeEngraving();
+}
+function partOf(s,meshName){return s.parts.find(p=>(p.meshes||[p.id]).includes(meshName))}
+function partOfObj(s,o){for(let x=o;x;x=x.parent){const p=partOf(s,x.name);if(p)return p}return null}
+function paint(){
+  const s=cur(),cols=colorsFor(s);
+  root.traverse(o=>{if(o.isMesh&&o!==decal){const p=partOfObj(s,o);if(p)o.material=mat(cols[p.id])}});
+}
+function fitDist(sv,k=1){
+  const r=Math.hypot(sv.x,sv.y,sv.z)/2,v=THREE.MathUtils.degToRad(cam.fov)/2,h=Math.atan(Math.tan(v)*cam.aspect);
+  return Math.max(r/Math.sin(v),r/Math.sin(h))*0.95*k;
+}
+function frame(sizev,el){
+  const d=fitDist(sizev);const a=0.45;
+  cam.position.set(Math.sin(a)*d*Math.cos(el),sizev.y*0.42+d*Math.sin(el),Math.cos(a)*d*Math.cos(el));
+  ctl.target.set(0,sizev.y*0.42,0);ctl.update();
+}
+function viewFrom(az,el){
+  const box=new THREE.Box3().setFromObject(root),sv=box.getSize(new THREE.Vector3());
+  const d=fitDist(sv);
+  cam.position.set(Math.sin(az)*d*Math.cos(el),sv.y*0.42+d*Math.sin(el),Math.cos(az)*d*Math.cos(el));ctl.target.set(0,sv.y*0.42,0);ctl.update();
+}
+// 刻印（デカール）
+const tex=document.createElement('canvas');tex.width=1024;tex.height=256;
+let engInfo=null;
+function placeEngraving(){
+  if(decal){decal.parent?.remove(decal);decal.geometry.dispose();decal=null}
+  engInfo=null;
+  const s=cur(),z=curSize(),text=st.eng.trim();if(!text||!root)return;
+  root.updateMatrixWorld(true);
+  const box=new THREE.Box3().setFromObject(root),sv=box.getSize(new THREE.Vector3());
+  const e=s.eng,dir=new THREE.Vector3(...{back:[0,0,1],front:[0,0,-1],left:[1,0,0],right:[-1,0,0]}[e.side]);
+  const meshes=[];root.traverse(o=>{if(o.isMesh)meshes.push(o)});
+  const across=(e.side==='back'||e.side==='front')?new THREE.Vector3(1,0,0):new THREE.Vector3(0,0,1);
+  const span=(e.side==='back'||e.side==='front')?sv.x:sv.z;
+  const ray=new THREE.Raycaster();
+  const cast=(u,yy)=>{const o=across.clone().multiplyScalar(u).add(new THREE.Vector3(0,yy,0)).add(dir.clone().multiplyScalar(-2000));ray.set(o,dir);return ray.intersectObjects(meshes,false)[0]};
+  // 文字の大きさ（mm）
+  const Hmm=7*e.size*Math.cbrt(z.scale[0]*z.scale[1]*z.scale[2]);
+  const ctx0=tex.getContext('2d');ctx0.font=`700 150px "Zen Kaku Gothic New",sans-serif`;
+  const textW=Math.min(Hmm*4*256/120,Hmm*ctx0.measureText(text).width/120)+Hmm*0.8;
+  // 好きな位置の近くで、文字の範囲がほかのパーツや段差にかからない所をさがす
+  let best=null;
+  for(let dh=0;dh<=0.3&&!best;dh+=0.03)for(const sgh of dh?[-1,1]:[1])for(let dx=0;dx<=0.35&&!best;dx+=0.05)for(const sgx of dx?[1,-1]:[1]){
+    const u=(e.x+sgx*dx)*span,yy=(e.h+sgh*dh)*sv.y;if(yy<Hmm*0.9)continue;
+    const c=cast(u,yy);if(!c)continue;const pc=partOfObj(s,c.object);
+    const nc=c.face.normal.clone().transformDirection(c.object.matrixWorld);if(nc.dot(dir)>-0.35)continue;
+    let ok=true;
+    for(const fu of[-0.5,-0.25,0,0.25,0.5])for(const fv of[-0.5,0,0.5]){const q=cast(u+fu*textW,yy+fv*Hmm*1.3);
+      if(!q||partOfObj(s,q.object)!==pc||Math.abs(q.distance-c.distance)>Hmm*0.9){ok=false;break}
+      const nq=q.face.normal.clone().transformDirection(q.object.matrixWorld);if(nq.dot(nc)<0.75){ok=false;break}}
+    if(ok)best=c;
+  }
+  const hit=best||cast(e.x*span,e.h*sv.y);if(!hit)return;
+  const n=hit.face.normal.clone().transformDirection(hit.object.matrixWorld).normalize();
+  // 文字を描く
+  const ctx=tex.getContext('2d');ctx.clearRect(0,0,1024,256);
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
+  let fs=150;ctx.font=`700 ${fs}px "Zen Kaku Gothic New",sans-serif`;
+  const w=ctx.measureText(text).width;if(w>960){fs=Math.floor(fs*960/w);ctx.font=`700 ${fs}px "Zen Kaku Gothic New",sans-serif`}
+  ctx.fillText(text,512,132);
+  const t=new THREE.CanvasTexture(tex);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  const p=partOfObj(s,hit.object),base=new THREE.Color(P[colorsFor(s)[p?.id]||'gray'].hex);
+  const dark=base.clone().multiplyScalar(0.45);
+  const m=new THREE.MeshStandardMaterial({map:t,color:dark,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,roughness:.9});
+  const hD=Hmm*256/(150*0.8);
+  const look=new THREE.Matrix4().lookAt(hit.point.clone().add(n),hit.point,new THREE.Vector3(0,1,0));
+  const rot=new THREE.Euler().setFromRotationMatrix(look);
+  const geo=new DecalGeometry(hit.object,hit.point,rot,new THREE.Vector3(hD*4,hD,Math.max(5,Hmm*1.1)));
+  decal=new THREE.Mesh(geo,m);decal.renderOrder=2;scene.add(decal);
+  engInfo={part:p?.name||'',side:e.side,point:hit.point.clone(),n};
+}
+function loop(){requestAnimationFrame(loop);if(spin&&root){root.rotation.y+=0.006;if(decal)decal.rotation.y=root.rotation.y}ctl.update();R.render(scene,cam)}
+let spin=false;loop();
+$('vFront').onclick=()=>{stopSpin();viewFrom(0.35,0.28)};
+$('vBack').onclick=()=>{stopSpin();viewFrom(Math.PI+0.3,0.25)};
+$('vEng').onclick=()=>{stopSpin();if(engInfo){const sv=new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());const d=Math.max(sv.x,sv.y,sv.z)*1.5;cam.position.copy(engInfo.point).add(engInfo.n.clone().setY(engInfo.n.y+0.15).normalize().multiplyScalar(d));ctl.target.copy(engInfo.point);ctl.update()}else{const e=cur().eng;const az={back:Math.PI,front:0,left:-Math.PI/2,right:Math.PI/2}[e.side];viewFrom(az,0.12);$('engText').focus()}};
+$('vSpin').onclick=()=>{spin=!spin;$('vSpin').setAttribute('aria-pressed',spin);if(!spin&&root){root.rotation.y=0;placeEngraving()}};
+function stopSpin(){if(spin){spin=false;$('vSpin').setAttribute('aria-pressed','false');root.rotation.y=0;placeEngraving()}}
+
+// ---------- 画面 ----------
+const yen=n=>'¥'+n.toLocaleString('ja-JP');
+function renderShelters(){
+  $('shCount').textContent=SHELTERS.length+'種類（ほか準備中）';
+  $('shList').innerHTML=SHELTERS.map(s=>{const c=colorsFor(s);return `<button type="button" data-id="${s.id}" aria-pressed="${s.id===st.sh}"><span class="nm">${esc(s.short)}</span><span class="dots">${s.parts.map(p=>`<i style="background:${P[c[p.id]].hex}"></i>`).join('')}</span></button>`}).join('')
+   +SOON.map(n=>`<button type="button" disabled aria-disabled="true" style="opacity:.55"><span class="nm">${esc(n)}</span><span class="soon">準備中</span></button>`).join('');
+}
+function renderSizes(){
+  const s=cur();$('sizeList').innerHTML=s.sizes.map(z=>`<button type="button" data-id="${esc(z.id)}" aria-pressed="${z.id===st.size}"><b>${esc(z.id)}</b><em>${yen(z.price)}</em><span>${z.dims.join('×')}</span></button>`).join('');
+}
+function renderParts(){
+  const s=cur(),c=colorsFor(s);
+  $('partList').innerHTML=s.parts.map(p=>`<div class="part"><div class="lab">${esc(p.name)}<span>${esc(P[c[p.id]].name)}</span></div><div class="sw" role="group" aria-label="${esc(p.name)}の色">${PALETTE.map(k=>`<button type="button" class="${k.silk?'silk':''}" style="--c:${k.hex}" title="${esc(k.name)}" aria-label="${esc(k.name)}" data-part="${p.id}" data-c="${k.id}" aria-pressed="${c[p.id]===k.id}"></button>`).join('')}</div></div>`).join('');
+}
+function specText(){
+  const s=cur(),z=curSize(),c=colorsFor(s);
+  const cols=s.parts.map(p=>`${p.name}:${P[c[p.id]].name}`).join('・');
+  return `【BP注文】${s.name} ${z.id}／${cols}／刻印:${st.eng.trim()||'なし'}`;
+}
+function renderSummary(){
+  const s=cur(),z=curSize(),c=colorsFor(s);
+  const eng=st.eng.trim();
+  const rows=[['シェルター',s.name],['サイズ',`${z.id}（${z.dims.join('×')}mm）　${yen(z.price)}`],...s.parts.map(p=>[p.name,P[c[p.id]].name]),['刻印',eng?`${eng}　+${yen(ENG_PRICE)}`:'なし']];
+  $('sumList').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');
+  $('price').textContent=yen(z.price+(eng?ENG_PRICE:0));
+  $('spec').textContent=specText();
+  $('tag').innerHTML=`<b>${esc(s.name)}</b>${esc(z.id)}　${z.dims.join('×')}mm`;
+  $('engWhere').textContent=`刻印は +${yen(ENG_PRICE)}。入る場所：${SIDE_JA[s.eng.side]}（${s.name}の場合）。12文字まで。英数字・ひらがな・カタカナ。`+(s.note?'　'+s.note:'');
+}
+function all(){renderShelters();renderSizes();renderParts();renderSummary();save()}
+$('shList').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;st.sh=b.dataset.id;st.size=cur().def;lastFit=null;all();show()};
+$('sizeList').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;st.size=b.dataset.id;all();show()};
+$('partList').onclick=e=>{const b=e.target.closest('button[data-c]');if(!b)return;(st.colors[st.sh]??={})[b.dataset.part]=b.dataset.c;all();if(root){paint();placeEngraving()}};
+const ok=/^[0-9A-Za-zぁ-ゖァ-ヺー・.\-&♡☆ 　]*$/;
+$('engText').oninput=e=>{let v=e.target.value;if(!ok.test(v)){v=[...v].filter(ch=>ok.test(ch)).join('');e.target.value=v}st.eng=v;$('engCnt').textContent=`${[...v].length}/12`;renderSummary();save();clearTimeout(window._et);window._et=setTimeout(placeEngraving,120)};
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(specText());$('copyBtn').textContent='コピーしました'}catch{$('copyBtn').textContent='コピーできませんでした（コードを長押ししてコピーしてください）'}setTimeout(()=>$('copyBtn').textContent='注文コードだけコピー',2400)};
+
+// 状態の保存（この端末だけ）
+function save(){try{localStorage.setItem('bp-shelter-sim',JSON.stringify(st))}catch{}window.claude?.hot?.snapshot?.(()=>st)}
+function start(d){
+  let saved=d&&d.sh?d:null;if(!saved){try{saved=JSON.parse(localStorage.getItem('bp-shelter-sim')||'null')}catch{}}
+  if(saved&&SHELTERS.some(s=>s.id===saved.sh))st={sh:saved.sh,size:saved.size,colors:saved.colors||{},eng:saved.eng||''};
+  const hs=location.hash.slice(1);if(SHELTERS.some(s=>s.id===hs)&&st.sh!==hs){st.sh=hs;st.size=SHELTERS.find(s=>s.id===hs).def}
+  $('engText').value=st.eng;$('engCnt').textContent=`${[...st.eng].length}/12`;
+  all();resize();show();
+  document.fonts?.ready?.then(()=>placeEngraving());
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
